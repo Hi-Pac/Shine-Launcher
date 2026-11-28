@@ -1250,6 +1250,18 @@ public class CanBusClient {
                 setVehicleState(VehicleState.MP5_SPORT_MODE_SWITCH, value);
             } else if ("DRIVING_MODE".equalsIgnoreCase(command)) {
                 setVehicleState(VehicleState.DRIVING_MODE, value);
+            } else if ("AUTO_CLOSE_WINDOWS".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.AutoCloseWindowsFunction, value);
+            } else if ("AUTO_CLOSE_WINDOWS_MODE".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.AutoCloseWindowsMode, value);
+            } else if ("MP5_LOCK_CMD_WINDOW_SWITCH".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.MP5_LOCK_CMD_WINDOW_SWITCH, value);
+            } else if ("RAIN_AUTO_CLOSE_WINDOWS".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.RainingAutoCloseWindowsSwitch, value);
+            } else if ("RVM_AUTO_FOLDING".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.RVMAutoFoldingSwitch, value);
+            } else if ("PARKING_OVERLAP_MIRROR".equalsIgnoreCase(command)) {
+                setVehicleState(VehicleState.ParkingOverlapMirror, value);
             } else {
                 Log.d(TAG, "Unknown CAN command dispatched: " + command);
             }
@@ -1257,5 +1269,41 @@ public class CanBusClient {
             Log.e(TAG, "Failed to dispatch CAN command: " + command, e);
         }
         return COMMAND_SENT;
+    }
+
+    /**
+     * Probes current CAN-Bus values for window auto-close, mirror folding, and lock states.
+     * Used by the Settings Diagnostics panel to verify which BCM features the car responds to.
+     */
+    public String getCanDiagnosticsJson() {
+        org.json.JSONObject root = new org.json.JSONObject();
+        org.json.JSONObject states = new org.json.JSONObject();
+        try {
+            root.put("connected", isConnected());
+            VehicleState[] targets = new VehicleState[] {
+                VehicleState.AutoCloseWindowsFunction,
+                VehicleState.AutoCloseWindowsMode,
+                VehicleState.MP5_LOCK_CMD_WINDOW_SWITCH,
+                VehicleState.RainingAutoCloseWindowsFunction,
+                VehicleState.RainingAutoCloseWindowsSwitch,
+                VehicleState.RVMAutoFoldingSwitch,
+                VehicleState.ParkingOverlapMirror,
+                VehicleState.AutomaticLocking,
+                VehicleState.WALK_LOCK_SWITCH,
+                VehicleState.ShutdownAutoUlockSwitch,
+                VehicleState.ALL_WINDOW_CONTROL
+            };
+            for (VehicleState vs : targets) {
+                int val = -1;
+                try {
+                    val = getVehicleState(vs);
+                } catch (Exception ignored) {}
+                states.put(vs.name(), val);
+            }
+            root.put("states", states);
+        } catch (Exception e) {
+            Log.e(TAG, "getCanDiagnosticsJson failed", e);
+        }
+        return root.toString();
     }
 }

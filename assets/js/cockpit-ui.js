@@ -2872,6 +2872,72 @@
     setInterval(window.syncConnectivityFromAndroid, 10000);
     setInterval(window.pollNativeClockSync, 15000);
 
+    window.scanCanDiagnostics = function() {
+      const statusEl = document.getElementById('can-diag-status');
+      const resultsEl = document.getElementById('can-diag-results');
+      let data = null;
+      if (window.AndroidBridge && typeof window.AndroidBridge.getCanDiagnosticsJson === 'function') {
+        try {
+          data = JSON.parse(window.AndroidBridge.getCanDiagnosticsJson() || '{}');
+        } catch (e) {
+          data = { connected: false, states: {} };
+        }
+      } else {
+        // Desktop browser simulation fallback
+        data = {
+          connected: false,
+          simulated: true,
+          states: {
+            AutoCloseWindowsFunction: -1,
+            AutoCloseWindowsMode: -1,
+            MP5_LOCK_CMD_WINDOW_SWITCH: -1,
+            RainingAutoCloseWindowsSwitch: -1,
+            RVMAutoFoldingSwitch: -1,
+            ParkingOverlapMirror: -1,
+            AutomaticLocking: 3,
+            WALK_LOCK_SWITCH: 1,
+            ShutdownAutoUlockSwitch: 1
+          }
+        };
+      }
+      if (statusEl) {
+        if (data.simulated) {
+          statusEl.textContent = 'وضع المحاكاة (المتصفح): شغّل التطبيق داخل السيارة لقراءة قيم الـ BCM الحقيقية.';
+        } else {
+          statusEl.textContent = data.connected
+            ? 'متصل بالـ CAN-Bus — القيم (-1) تعني غير مدعوم/غير مقروء، والأرقام (0/1/2/3) تعني استجابة حقيقية.'
+            : 'غير متصل بخدمة الـ CAN-Bus حالياً.';
+        }
+      }
+      if (resultsEl) {
+        const states = data.states || {};
+        const keys = Object.keys(states);
+        resultsEl.style.display = 'block';
+        resultsEl.innerHTML = keys.map(function (k) {
+          const v = states[k];
+          const supported = (v !== -1 && v !== null && v !== undefined);
+          const color = supported ? '#86efac' : '#f87171';
+          return '<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.06);">'
+            + '<span>' + window.escapeHtml(k) + '</span>'
+            + '<span style="color:' + color + ';font-weight:700;">' + window.escapeHtml(String(v)) + '</span>'
+            + '</div>';
+        }).join('');
+      }
+    };
+
+    window.testCanFeature = function(cmd, val) {
+      if (typeof sendCanCommand === 'function') {
+        sendCanCommand(cmd, val);
+      } else if (window.AndroidBridge && typeof window.AndroidBridge.postCanCommand === 'function') {
+        window.AndroidBridge.postCanCommand(cmd, String(val));
+      }
+      const statusEl = document.getElementById('can-diag-status');
+      if (statusEl) {
+        statusEl.textContent = 'تم إرسال: ' + cmd + ' = ' + val + ' — جاري إعادة الفحص...';
+      }
+      setTimeout(window.scanCanDiagnostics, 450);
+    };
+
 /* ============================================================================
    PHASE 1 INSTANT BOOT (HUD, Clock, Telemetry, Controls & Quick Apps)
    ============================================================================ */
