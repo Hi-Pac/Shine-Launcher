@@ -1197,6 +1197,13 @@ public class MainActivity extends Activity implements CockpitMediaListenerServic
             MainActivity h = host();
             if (h.mTrip != null) h.mTrip.reset("b".equals(which) ? 1 : 0);
         }
+
+        /** Probes CAN-Bus BCM states for windows, mirrors, and locks diagnostics. */
+        @JavascriptInterface
+        public String getCanDiagnosticsJson() {
+            MainActivity h = host();
+            return h.mCanBusClient == null ? "{\"connected\":false,\"states\":{}}" : h.mCanBusClient.getCanDiagnosticsJson();
+        }
     }
 
     private static String buildFastControlSig(CanBusClient.TelemetrySnapshot s) {

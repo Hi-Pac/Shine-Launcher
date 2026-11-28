@@ -483,6 +483,29 @@
           <div class="modal-sec-title" id="m-sec-plate">License Plate Text</div>
           <input type="text" class="text-input-field" id="plate-input" value="EGY | 123" oninput="updateLicensePlateText(this.value)">
         </div>
+
+        <!-- CAN Diagnostics & BCM Probe (Windows / Mirrors / Locks) -->
+        <div style="margin-top: 20px;">
+          <div class="modal-sec-title" id="m-sec-can-diag">CAN-Bus BCM Probe (Windows &amp; Mirrors)</div>
+          <div class="lock-control-card" style="flex-direction: column; align-items: stretch; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div class="lock-info-col">
+                <span class="toggle-label" id="lbl-can-diag">فحص استجابة كمبيوتر السيارة (BCM)</span>
+                <span class="lock-can-stat" id="can-diag-status">اضغط "فحص الآن" لقراءة القيم الحقيقية من السيارة</span>
+              </div>
+              <button type="button" class="settings-btn" id="btn-can-scan" onclick="scanCanDiagnostics()" style="color: #93c5fd; font-weight: 800; white-space: nowrap;">فحص الآن</button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" class="settings-btn" onclick="testCanFeature('AUTO_CLOSE_WINDOWS', 1)" style="font-size: 13px;">تفعيل قفل الزجاج عند الغلق (1)</button>
+              <button type="button" class="settings-btn" onclick="testCanFeature('AUTO_CLOSE_WINDOWS', 0)" style="font-size: 13px;">إيقاف قفل الزجاج (0)</button>
+              <button type="button" class="settings-btn" onclick="testCanFeature('AUTO_CLOSE_WINDOWS_MODE', 0)" style="font-size: 13px;">وضع الريموت (RKE=0)</button>
+              <button type="button" class="settings-btn" onclick="testCanFeature('AUTO_CLOSE_WINDOWS_MODE', 1)" style="font-size: 13px;">وضع الباب (Door=1)</button>
+              <button type="button" class="settings-btn" onclick="testCanFeature('RVM_AUTO_FOLDING', 1)" style="font-size: 13px;">تفعيل طي المرايات (1)</button>
+              <button type="button" class="settings-btn" onclick="testCanFeature('RVM_AUTO_FOLDING', 0)" style="font-size: 13px;">إيقاف طي المرايات (0)</button>
+            </div>
+            <div id="can-diag-results" style="font-family: monospace; font-size: 13px; color: #cbd5e1; background: rgba(0,0,0,0.28); border-radius: 10px; padding: 10px; display: none; direction: ltr; text-align: left;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 2: LAUNCHER SETTINGS -->
